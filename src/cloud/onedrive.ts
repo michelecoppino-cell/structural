@@ -319,6 +319,29 @@ export async function scriviBinario(rel: string, dati: Blob): Promise<void> {
   if (!r.ok) throw await erroreDa(r);
 }
 
+/**
+ * Carica un file intero dentro la cartella dell'app (le schede di progetto:
+ * pagine HTML da mezzo mega a un mega e mezzo). Senza `sovrascrivi` un file
+ * con lo stesso nome non si tocca e torna `esiste`: decide chi chiama, dopo
+ * averlo chiesto.
+ */
+export async function caricaFile(
+  rel: string,
+  dati: Blob,
+  { sovrascrivi = false } = {},
+): Promise<'scritto' | 'esiste'> {
+  await assicuraCartelle(rel);
+  const coda = sovrascrivi ? '' : '?@microsoft.graph.conflictBehavior=fail';
+  const r = await chiama(`${percorsoGraph(rel)}:/content${coda}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': dati.type || 'application/octet-stream' },
+    body: dati,
+  });
+  if (!sovrascrivi && r.status === 409) return 'esiste';
+  if (!r.ok) throw await erroreDa(r);
+  return 'scritto';
+}
+
 /* ───────────────────────── cartelle delle commesse ───────────────────────── */
 //
 // Qui i percorsi partono dalla radice del OneDrive, non dalla cartella

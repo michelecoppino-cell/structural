@@ -1,17 +1,25 @@
-import { BookOpenText, Table } from '@phosphor-icons/react';
+import { BookOpenText, Buildings, Table } from '@phosphor-icons/react';
 import { useStore } from '../state/store';
 import { Seg } from '../components/ui';
 import Normativa from './Normativa';
 import Utili from './Utili';
+import Progetti from './Progetti';
 import type { useSincronia } from '../cloud/useSincronia';
 
-/** I due fogli della libreria: l'indice delle norme e le tabelle di lavoro. */
-type Foglio = 'norme' | 'utili';
+/**
+ * I fogli della libreria: l'indice delle norme, le tabelle di lavoro e le
+ * schede dei progetti fatti, da riprendere come esempio.
+ */
+type Foglio = 'norme' | 'utili' | 'progetti';
 
 const FOGLI: { id: Foglio; label: string; icon: React.ReactNode }[] = [
   { id: 'norme', label: 'Norme', icon: <BookOpenText size={14} /> },
   { id: 'utili', label: 'Utili', icon: <Table size={14} /> },
+  { id: 'progetti', label: 'Progetti', icon: <Buildings size={14} /> },
 ];
+
+/** Ogni foglio diverso da «Norme» ha la sua apertura nello stato dell'interfaccia. */
+const APERTURE: Partial<Record<Foglio, string>> = { utili: 'libreria-utili', progetti: 'libreria-progetti' };
 
 /**
  * Scheda Libreria: sopra la scelta del foglio, sotto il foglio scelto.
@@ -20,7 +28,18 @@ const FOGLI: { id: Foglio; label: string; icon: React.ReactNode }[] = [
  */
 export default function Libreria({ sincronia }: { sincronia: ReturnType<typeof useSincronia> }) {
   const { state, dispatch } = useStore();
-  const foglio: Foglio = state.ui.open['libreria-utili'] ? 'utili' : 'norme';
+  const foglio: Foglio = state.ui.open['libreria-progetti']
+    ? 'progetti'
+    : state.ui.open['libreria-utili']
+      ? 'utili'
+      : 'norme';
+
+  /** Passa a un foglio: accende la sua apertura e spegne le altre. */
+  const vai = (f: Foglio) => {
+    for (const [id, chiave] of Object.entries(APERTURE) as [Foglio, string][]) {
+      if (Boolean(state.ui.open[chiave]) !== (id === f)) dispatch({ type: 'toggleOpen', id: chiave });
+    }
+  };
 
   return (
     <div className="stack">
@@ -32,12 +51,20 @@ export default function Libreria({ sincronia }: { sincronia: ReturnType<typeof u
           ruolo="tabs"
           idPannello="libreria-corpo"
           onChange={(f) => {
-            if (f !== foglio) dispatch({ type: 'toggleOpen', id: 'libreria-utili' });
+            if (f !== foglio) vai(f);
           }}
         />
       </div>
 
-      <div id="libreria-corpo">{foglio === 'utili' ? <Utili /> : <Normativa sincronia={sincronia} />}</div>
+      <div id="libreria-corpo">
+        {foglio === 'utili' ? (
+          <Utili />
+        ) : foglio === 'progetti' ? (
+          <Progetti sincronia={sincronia} />
+        ) : (
+          <Normativa sincronia={sincronia} />
+        )}
+      </div>
     </div>
   );
 }

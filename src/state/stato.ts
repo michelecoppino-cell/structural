@@ -542,8 +542,10 @@ export const TAB_VALIDE: TabId[] = ['azioni', 'sollecitazioni', 'verifiche', 'co
  * Schede di ieri: la Calcolatrice e l'Esporta sono diventate il Quaderno, e
  * chi arriva da un salvataggio, da un segnalibro o da una scorciatoia
  * dell'app installata deve trovarsi lì, non sulla prima scheda.
+ * `progetti` non è una scheda ma un foglio della Libreria: il link di una
+ * scheda di progetto (`?scheda=progetti&apri=…`) porta lì.
  */
-const TAB_RINOMINATE: Record<string, TabId> = { calcolatrice: 'quaderno', esporta: 'quaderno' };
+const TAB_RINOMINATE: Record<string, TabId> = { calcolatrice: 'quaderno', esporta: 'quaderno', progetti: 'normativa' };
 
 export function tabRinominata(id: string | undefined): TabId | undefined {
   return id ? TAB_RINOMINATE[id] : undefined;
