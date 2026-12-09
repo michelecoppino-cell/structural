@@ -7,13 +7,16 @@
  *
  * Strategia:
  *  - navigazioni (index.html): prima la rete, la cache come riserva, così un
- *    deploy nuovo si vede al primo caricamento utile;
+ *    deploy nuovo si vede al primo caricamento utile. Il visore delle schede
+ *    di progetto (/visore, aperto in una cornice dall'app) è una navigazione
+ *    anche lui, e ha la sua copia: finiva sotto /index.html, e senza rete
+ *    l'app si sarebbe aperta sul visore;
  *  - risorse con hash nel nome (JS, CSS, icone): prima la cache — il nome
  *    cambia a ogni build, quindi non si serve mai roba vecchia per sbaglio.
  */
 
 const CACHE = 'structural-v1';
-const GUSCIO = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const GUSCIO = ['/', '/index.html', '/visore', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -38,14 +41,20 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
+    const percorso = new URL(req.url).pathname;
+    const chiave = percorso === '/visore' || percorso === '/visore.html' ? '/visore' : '/index.html';
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copia = res.clone();
-          caches.open(CACHE).then((c) => c.put('/index.html', copia));
+          // solo una risposta buona prende il posto della copia: un 404 o un
+          // redirect non devono diventare la pagina da aprire senza rete
+          if (res.ok) {
+            const copia = res.clone();
+            caches.open(CACHE).then((c) => c.put(chiave, copia));
+          }
           return res;
         })
-        .catch(() => caches.match('/index.html').then((r) => r || Response.error())),
+        .catch(() => caches.match(chiave).then((r) => r || Response.error())),
     );
     return;
   }

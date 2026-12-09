@@ -21,6 +21,7 @@
   "shortcuts": [
     { "name": "Quaderno", "short_name": "Quaderno", "url": "/?scheda=quaderno" },
     { "name": "Libreria", "short_name": "Libreria", "url": "/?scheda=normativa" },
+    { "name": "Progetti", "short_name": "Progetti", "url": "/?scheda=progetti" },
     { "name": "Base tecnica", "short_name": "Base", "url": "/?scheda=base" }
   ]
 }

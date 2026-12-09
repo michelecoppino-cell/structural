@@ -97,7 +97,7 @@ barra degli indirizzi su PC — e resta con **icona propria** nel launcher: tria
 fondo scuro, la stessa geometria della favicon.
 
 - `public/manifest.webmanifest` — nome, colori, `display: standalone` e le scorciatoie
-  «Quaderno» e «Libreria» (aprono l'app direttamente su quella scheda, via
+  «Quaderno», «Libreria», «Progetti» e «Base tecnica» (aprono l'app direttamente su quella scheda, via
   `?scheda=…`; i vecchi indirizzi `?scheda=calcolatrice` e `?scheda=esporta` portano al
   Quaderno);
 - `public/icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (zona sicura
@@ -602,7 +602,7 @@ L'algebra e la conversione delle unità stanno in `src/calc/unita.ts`; i test in
 `calcolatrice.test.ts`, `unita.test.ts` e `quaderno.test.ts`.
 
 ### 6. Libreria
-Due fogli, si passa dall'uno all'altro dalle linguette in testa e il foglio aperto si ricorda.
+Tre fogli (Norme, Utili, Progetti): si passa dall'uno all'altro dalle linguette in testa e il foglio aperto si ricorda.
 
 #### Foglio «Norme»
 La **libreria personale** dei documenti che si aprono tutti i giorni: NTC, Circolare, CNR,
@@ -659,6 +659,66 @@ non da sommare.
 Le tabelle stanno in `src/data/` — `armature.ts`, `bulloni.ts`, `materiali.ts`,
 `profili-acciaio.ts` — e sono le stesse che alimentano le verifiche e le tendine del
 Quaderno: un valore si corregge in un posto solo.
+
+#### Foglio «Progetti»
+I **progetti fatti, da riprendere come esempio** quando se ne predimensiona uno simile:
+le schede di studio di una commessa (schemi degli impianti, piante con i pallini, schede di
+architettonico, strutture e costi) fatte con Claude a partire dai documenti, e salvate come
+pagine HTML nella cartella `strutturale/progetti/` del OneDrive. Una pagina per progetto.
+
+- **L'indice breve**: per ogni progetto una carta con il tipo d'intervento, due righe di
+  contesto e gli **argomenti** per gruppo (Strutture, Architettonico, Impianti, Costi), così
+  si capisce a colpo d'occhio se è il progetto che serve. La ricerca guarda titolo, tipo e
+  argomenti (`setti`, `prefabbricato`, `sismico`, `VRF`…).
+- **«Apri»** mostra la pagina intera nel **visore**, a tutto schermo; «Progetti» o `Esc`
+  tornano all'elenco. Dal visore si **copia il link** della scheda, la si **salva sul
+  dispositivo** (un `.html` autonomo, che si apre con qualunque browser anche senza rete) e,
+  se l'indice lo dice, si apre l'**originale su claude.ai**.
+- **Ogni progetto ha un link suo**: `https://structural.pages.dev/?scheda=progetti&apri=<file>`
+  apre l'app direttamente sulla scheda, da tenere fra i preferiti, in una nota di OneNote o
+  nella Base. `?scheda=progetti` da solo apre il foglio, ed è anche una scorciatoia
+  dell'app installata.
+- **«Aggiungi»** carica nella cartella le pagine scelte dal dispositivo (anche dal telefono);
+  un file con lo stesso nome si sostituisce solo dopo conferma. Si possono anche copiare a
+  mano nella cartella, da OneDrive: al prossimo aggiornamento compaiono.
+
+**L'indice sta dentro la pagina**, in un blocco che il browser non esegue, subito dopo il
+`<title>`:
+
+```html
+<script type="application/json" id="indice-progetto">
+{ "titolo": "Villette Pellis",
+  "sottotitolo": "4 villette a schiera a Fagagna · Commessa 13",
+  "tipo": "Nuova costruzione · residenziale privato",
+  "argomenti": [
+    { "titolo": "Strutture", "voci": ["Sistema a setti", "Materiali e terreno"] },
+    { "titolo": "Impianti",  "voci": ["Pompa di calore e radiante", "Idrico sanitario"] } ],
+  "fonte": "https://claude.ai/artifact/…" }
+</script>
+```
+
+Così il file resta uno solo e porta con sé il suo indice. Una pagina senza il blocco si
+mostra lo stesso: titolo dal `<title>` e argomenti dai titoli delle sezioni trovati nel
+sorgente, con una riga che dice che l'indice è ricostruito.
+
+Come per la Base, **OneDrive è la verità**: dell'indice si tiene una copia in `localStorage`
+con l'ETag di ogni file, e si riscarica solo una pagina cambiata (sette progetti sono sette
+mega la prima volta, poi niente). La pagina intera resta nella **cache del browser**, e un
+progetto già aperto si riapre anche senza rete.
+
+**Perché un visore a parte.** Una scheda di progetto è una pagina con i suoi script scritti
+dentro, e la CSP dell'app, giustamente, non li lascia girare. La pagina quindi non si apre
+nell'app ma in `public/visore.html` (servita come `/visore`), che ha una CSP sua in
+`public/_headers`: script della pagina sì, **nessuna connessione** (`connect-src 'none'`),
+incorniciabile solo dall'app. L'app la carica in un iframe **sandbox senza
+`allow-same-origin`**: l'origine è opaca, e la scheda non vede né `localStorage` né l'accesso
+Microsoft dell'app. Il visore riceve la pagina con un messaggio e la scrive al posto di sé;
+aperto da solo, o in una cornice non isolata, non fa niente. Gli appunti che una scheda
+tiene in `localStorage` lì non si salvano (la pagina lo regge: li legge dentro un `try`);
+per scriverne, si apre l'originale su claude.ai.
+
+Il codice sta in `src/progetti/` (`indice.ts` per il blocco e i titoli, `allinea.ts` per la
+regola dell'ETag, `archivio.ts` per OneDrive e cache) e il foglio in `src/tabs/Progetti.tsx`.
 
 ### 7. Base tecnica
 La **base di conoscenza**: schede di studio, riassunti, procedure, lezioni apprese da

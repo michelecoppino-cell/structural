@@ -4595,6 +4595,203 @@ button.field-origin:hover {
   }
 }
 
+/* ── Libreria → Progetti: le schede dei progetti fatti ──
+   Una carta per progetto con l'indice breve (gruppi di argomenti), e il
+   visore che mostra la pagina intera sopra tutta l'app. */
+
+.progetti-intro {
+  margin: 0;
+  max-width: var(--reading-max);
+}
+
+.progetti-carte {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.progetto-carta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.progetto-carta-testa {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--color-accent-400);
+}
+
+.progetto-carta-testa svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.progetto-carta-testa .titolo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.progetto-tipo {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.progetto-sotto {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+/* le etichette fanno una colonna sola, larga quanto la più lunga */
+.progetto-argomenti {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 2px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider-soft);
+}
+
+.progetto-argomenti > div {
+  display: contents;
+}
+
+.progetto-argomenti dt {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-400);
+  padding-top: 1px;
+}
+
+.progetto-argomenti dd {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.progetto-nota {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.progetto-comandi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* il visore copre tutta l'app: una scheda di progetto è una pagina larga,
+   con schemi e piante, e ogni pixel serve */
+.progetto-visore {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+}
+
+.progetto-visore-barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--chrome);
+  border-bottom: 1px solid var(--divider);
+}
+
+/* il titolo prende lo spazio che resta e si accorcia: i pulsanti stanno in riga */
+.progetto-visore-titolo {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.progetto-visore-titolo > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progetto-visore-titolo small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* gli avvisi vanno sotto, su una riga loro */
+.progetto-visore-avviso {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+
+.progetto-visore-corpo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.progetto-visore-corpo iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.progetto-visore-corpo iframe[hidden] {
+  display: none;
+}
+
+.progetto-visore-stato {
+  margin: auto;
+  padding: 24px;
+  max-width: 60ch;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .progetti-carte {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .progetto-argomenti {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1px;
+  }
+
+  .progetto-argomenti dd {
+    margin-bottom: 6px;
+  }
+}
+
 /* ── Cancello d'ingresso: l'accesso Microsoft prima di tutto ── */
 .cancello {
   min-height: 100dvh;

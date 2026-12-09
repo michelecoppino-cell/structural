@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Scheda di progetto</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: grid; place-items: center; background: #12141c; color: #9397ab; font: 14px system-ui, sans-serif; }
+  p { max-width: 42ch; text-align: center; line-height: 1.5; padding: 0 16px; }
+</style>
+</head>
+<body>
+<p id="m">Apro la scheda…</p>
+<script>
+/*
+ * Il visore delle schede di progetto (Libreria → Progetti).
+ *
+ * Una scheda è una pagina HTML intera con i suoi script, e la CSP dell'app
+ * — giustamente — non lascia girare script scritti dentro una pagina. Per
+ * questo la scheda non si apre nell'app ma qui: una pagina a parte, con una
+ * CSP sua (`public/_headers`), che l'app carica in una cornice isolata
+ * (sandbox senza `allow-same-origin`). Lì l'origine è opaca: la scheda non
+ * vede né i dati né l'accesso Microsoft dell'app, non chiama nessun server
+ * (connect-src 'none') e non può portare via la finestra.
+ *
+ * Il visore si fida solo di quel caso: aperto da solo, o in una cornice non
+ * isolata, non fa niente. Riceve la pagina dall'app con un messaggio e la
+ * scrive al posto di sé.
+ */
+(function () {
+  var m = document.getElementById('m');
+  var isolato = typeof self.origin === 'string'
+    ? self.origin === 'null'
+    : (function () { try { void window.localStorage; return false; } catch (e) { return true; } })();
+  if (window.parent === window || !isolato) {
+    m.textContent = 'Questa pagina mostra le schede di progetto e si apre solo dall’app: Libreria → Progetti.';
+    return;
+  }
+  // l'indirizzo è quello dell'app anche se l'origine della cornice è opaca
+  var app = location.origin;
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent || e.origin !== app) return;
+    var d = e.data;
+    if (!d || d.tipo !== 'scheda-progetto' || typeof d.html !== 'string') return;
+    document.open();
+    document.write(d.html);
+    document.close();
+  });
+  window.parent.postMessage({ tipo: 'visore-pronto' }, app);
+})();
+</script>
+</body>
+</html>

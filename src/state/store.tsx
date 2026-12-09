@@ -37,13 +37,29 @@ export function svuotaMemoria(): void {
 }
 
 /** Scheda chiesta da `?scheda=…` — le scorciatoie dell'app installata. */
-function tabDaUrl(): TabId | undefined {
+function richiestaDaUrl(): string | undefined {
   try {
-    const q = new URLSearchParams(window.location.search).get('scheda');
-    return TAB_VALIDE.find((t) => t === q) ?? tabRinominata(q ?? undefined);
+    return new URLSearchParams(window.location.search).get('scheda') ?? undefined;
   } catch {
     return undefined;
   }
+}
+
+function tabDaUrl(): TabId | undefined {
+  const q = richiestaDaUrl();
+  return TAB_VALIDE.find((t) => t === q) ?? tabRinominata(q);
+}
+
+/**
+ * Lo stato con la scheda chiesta dall'indirizzo. `?scheda=progetti` apre la
+ * Libreria sul foglio dei progetti: il foglio sta nelle aperture dell'interfaccia.
+ */
+function conRichiesta(stato: AppState, richiesta: TabId | undefined): AppState {
+  if (!richiesta) return stato;
+  const s = { ...stato, tab: richiesta };
+  return richiestaDaUrl() === 'progetti'
+    ? { ...s, ui: { ...s.ui, open: { ...s.ui.open, 'libreria-progetti': true, 'libreria-utili': false } } }
+    : s;
 }
 
 function statoIniziale(): AppState {
@@ -58,12 +74,12 @@ function statoIniziale(): AppState {
         ...ripreso,
         calcolatrice: { ...ripreso.calcolatrice, voci: svuotaCompilabili(ripreso.calcolatrice.voci) },
       };
-      return richiesta ? { ...stato, tab: richiesta } : stato;
+      return conRichiesta(stato, richiesta);
     }
   } catch {
     // storage non disponibile o JSON corrotto: si riparte dai default
   }
-  return richiesta ? { ...STATO_INIZIALE, tab: richiesta } : STATO_INIZIALE;
+  return conRichiesta(STATO_INIZIALE, richiesta);
 }
 
 const StoreContext = createContext<{ state: AppState; dispatch: Dispatch<Action> } | null>(null);
